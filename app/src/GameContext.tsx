@@ -88,9 +88,9 @@ function describe(word: string, scores: Record<number, Score>, again = false, mo
   const prefix = again ? `« ${word} » déjà proposé · ` : `« ${word} » · `;
   if (found) return { kind: "found", text: prefix + plural(found, "mot révélé", "mots révélés") };
   if (best) {
-    const proximity = `proximité ${Math.round(best)}/100`;
-    if (moved === 0) return { kind: "close", text: prefix + `${proximity}, vous aviez déjà plus proche` };
-    if (moved) return { kind: "close", text: prefix + `${proximity} · ${plural(moved, "mot rapproché", "mots rapprochés")}, en orange` };
+    const proximity = `${Math.round(best)}/100`;
+    if (moved === 0) return { kind: "close", text: prefix + `${proximity} · déjà mieux` };
+    if (moved) return { kind: "close", text: prefix + `${proximity} · ${moved} en orange` };
     return { kind: "close", text: prefix + proximity };
   }
   return { kind: "miss", text: prefix + "absent de la page" };
