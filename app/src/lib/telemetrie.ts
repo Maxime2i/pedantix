@@ -10,8 +10,6 @@
  * Dépendances : @react-native-async-storage/async-storage, expo-application, expo-crypto, (optionnel) expo-updates.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Application from 'expo-application';
-import * as Crypto from 'expo-crypto';
 import { AppState, Platform, type AppStateStatus } from 'react-native';
 
 // ───────────────────────────── Types ─────────────────────────────
@@ -88,10 +86,36 @@ function lireExpoUpdates(): { channel: string; update_id: string } {
   }
 }
 
+/** UUID v4 : expo-crypto si son module natif est là (absent de certains Expo Go), sinon Math.random. */
+function uuid(): string {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('expo-crypto').randomUUID();
+  } catch {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+    });
+  }
+}
+
+function lireVersion(): { app_version: string; build: string } {
+  try {
+    // Module natif parfois absent d'Expo Go : ne doit jamais faire planter l'app.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const Application = require('expo-application');
+    return {
+      app_version: Application.nativeApplicationVersion ?? '',
+      build: Application.nativeBuildVersion ?? '',
+    };
+  } catch {
+    return { app_version: '', build: '' };
+  }
+}
+
 function contexte() {
   return {
-    app_version: Application.nativeApplicationVersion ?? '',
-    build: Application.nativeBuildVersion ?? '',
+    ...lireVersion(),
     platform: Platform.OS,
     os_version: String(Platform.Version ?? '').split('.')[0],
     ...lireExpoUpdates(),
@@ -108,7 +132,7 @@ async function chargerInstallId(): Promise<string> {
       if (id && Date.now() - cree < DUREE_ID_MS) return id;   // jamais prolongé : on garde la date de création
     } catch { /* corrompu : on régénère */ }
   }
-  const id = Crypto.randomUUID();
+  const id = uuid();
   await AsyncStorage.setItem(CLE_INSTALL, JSON.stringify({ id, cree: Date.now() }));
   return id;
 }
