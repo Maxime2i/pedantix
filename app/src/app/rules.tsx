@@ -41,7 +41,10 @@ export default function RulesSheet() {
           Un mot présent dans l’article apparaît partout où il se trouve. L’infinitif ou le masculin singulier révèle aussi les autres formes. Les accents comptent.
         </Step>
         <Step ios="circle.lefthalf.filled" android="contrast" title="Les mots proches">
-          Un mot proche par le sens s’inscrit en gris dans la boîte : plus il est clair, plus il est proche.
+          Un mot proche par le sens s’inscrit en gris dans la boîte : plus il est clair, plus il est proche. Sous la saisie, la proximité est notée sur 100.
+        </Step>
+        <Step ios="paintbrush" android="brush" title="L’orange, c’est votre dernier essai">
+          Les boîtes que votre dernier mot vient de rapprocher passent en orange, pour les repérer d’un coup d’œil. Elles redeviennent grises à l’essai suivant.
         </Step>
         <Step ios="hand.tap" android="touch_app" title="Touchez une boîte">
           Pour voir le nombre de lettres du mot caché.

@@ -79,11 +79,20 @@ const stripHtml = (html: string) => html.replace(/<[^>]*>/g, "").replace(/&nbsp;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
-function describe(word: string, scores: Record<number, Score>, again = false): { kind: FeedbackKind; text: string } {
+/**
+ * Message sous la saisie. `moved` : nombre de cases que cet essai vient de
+ * rapprocher (affichées en orange) ; inconnu au rappel du dernier essai.
+ */
+function describe(word: string, scores: Record<number, Score>, again = false, moved?: number): { kind: FeedbackKind; text: string } {
   const { found, best } = summarize(scores);
   const prefix = again ? `« ${word} » déjà proposé · ` : `« ${word} » · `;
   if (found) return { kind: "found", text: prefix + plural(found, "mot révélé", "mots révélés") };
-  if (best) return { kind: "close", text: prefix + `proche (${Math.round(best)})` };
+  if (best) {
+    const proximity = `proximité ${Math.round(best)}/100`;
+    if (moved === 0) return { kind: "close", text: prefix + `${proximity}, vous aviez déjà plus proche` };
+    if (moved) return { kind: "close", text: prefix + `${proximity} · ${plural(moved, "mot rapproché", "mots rapprochés")}, en orange` };
+    return { kind: "close", text: prefix + proximity };
+  }
   return { kind: "miss", text: prefix + "absent de la page" };
 }
 
@@ -229,7 +238,7 @@ function useGameState() {
     setCells(r.cells);
     setFresh(r.fresh);
     setFreshClose(r.freshClose);
-    const d = describe(word, scores, again);
+    const d = describe(word, scores, again, r.freshClose.size);
     notify(d.kind, d.text);
     return r.cells;
   }
